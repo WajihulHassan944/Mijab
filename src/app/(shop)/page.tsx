@@ -5,7 +5,7 @@ import { Arrow, Cash, Clock, Gift, Leaf, ShieldCheck, Star, Truck, BagIcon } fro
 import { AddToBag } from "@/components/Buttons";
 import { HeroFilm } from "@/components/lux/HeroFilm";
 import { PhoneFilm } from "@/components/lux/PhoneFilm";
-import { formatPrice, isWax, lookImage, Product, PRODUCT_ORDER } from "@/lib/products";
+import { formatPrice, isCandle, isMini, isNew, isWax, lookImage, Product, PRODUCT_ORDER } from "@/lib/products";
 import { fetchCatalog } from "@/lib/catalog";
 import { api, ApiReview } from "@/lib/api";
 import { fetchOfferContext, productJsonLd } from "@/lib/seo";
@@ -13,7 +13,7 @@ import { fetchOfferContext, productJsonLd } from "@/lib/seo";
 export const revalidate = 0; // always fetch the live catalog — never a stale build-time snapshot
 
 const HOME_DESCRIPTION =
-  "Discover MIJAB: Café Noir for him, Vanilla Gourmand for her, The Duo gift set and the new alcohol-free Perfume Wax. Delivered across Pakistan in 2–4 working days, cash on delivery available.";
+  "Discover MIJAB: Café Noir for him, Vanilla Gourmand for her, The Duo, Perfume Wax, and the new 10 ml and Perfume Candle. Delivered across Pakistan in 2–4 working days, cash on delivery available.";
 
 export const metadata: Metadata = {
   title: { absolute: "MIJAB — Fragrances that Stay with You" },
@@ -39,10 +39,11 @@ export const metadata: Metadata = {
 function cardMeta(p: Product) {
   if (p.id === "duo") return <span className="lx-card-sub">Café Noir + Vanilla Gourmand</span>;
   if (isWax(p)) return <span className="lx-card-sub">Solid perfume wax · tin</span>;
+  if (isCandle(p)) return <span className="lx-card-sub">Perfume candle · star jar</span>;
   return (
     <>
       <span className="lx-tag">{p.audience}</span>
-      <span className="lx-card-sub">Eau de Parfum · 50 ml</span>
+      <span className="lx-card-sub">{isMini(p) ? "10 ml spray · booklet" : "Eau de Parfum · 50 ml"}</span>
     </>
   );
 }
@@ -169,7 +170,7 @@ export default async function Home() {
                   <div className="lx-card-body">
                     <div className="lx-card-name">
                       <Link href={`/product/${p.slug}`}>{p.name}</Link>
-                      {isWax(p) && <span className="lx-new">New</span>}
+                      {isNew(p) && <span className="lx-new">New</span>}
                     </div>
                     <div className="lx-card-meta">{cardMeta(p)}</div>
                     <div className="lx-card-price">

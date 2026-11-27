@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToBag } from "@/components/Buttons";
 import { BagIcon, Cash, Clock, Gift, Leaf, Star, Truck } from "@/components/Icons";
-import { formatPrice, isWax, lookImage, Product, PRODUCT_ORDER, realNotes } from "@/lib/products";
+import { formatPrice, isCandle, isMini, isNew, isWax, lookImage, Product, PRODUCT_ORDER, realNotes } from "@/lib/products";
 import { fetchCatalog } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/site";
 import { api, ApiReview } from "@/lib/api";
@@ -22,12 +22,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = catalog[slug];
   if (!p) return { title: "Product", robots: { index: false } };
   const wax = isWax(p);
-  const title = wax ? `MIJAB ${p.name}: Alcohol-Free Solid Perfume` : `${p.name} Eau de Parfum ${p.audience}`;
-  const description = wax
+  const candle = isCandle(p);
+  const title = candle ? `MIJAB ${p.name}` : isMini(p) ? `MIJAB ${p.name} Perfume ${p.audience}` : wax ? `MIJAB ${p.name}: Alcohol-Free Solid Perfume` : `${p.name} Eau de Parfum ${p.audience}`;
+  const description = candle || isMini(p)
+    ? `MIJAB ${p.name} for ${formatPrice(p.price)}. ${p.blurb} Delivery across Pakistan, cash on delivery available.`
+    : wax
     ? `MIJAB Perfume Wax, an alcohol-free solid perfume in a gift bag, for ${formatPrice(p.price)}. ${p.blurb} Delivery across Pakistan, cash on delivery available.`
     : `${p.name} by MIJAB, eau de parfum ${p.audience.toLowerCase()}. ${p.blurb} 50 ml for ${formatPrice(p.price)}. Delivery across Pakistan, cash on delivery available.`;
   const url = `/product/${p.slug}`;
-  const images = [{ url: p.image, alt: wax ? "MIJAB Perfume Wax gift bag" : `MIJAB ${p.name} eau de parfum` }];
+  const images = [{ url: p.image, alt: wax ? "MIJAB Perfume Wax gift bag" : isNew(p) ? `MIJAB ${p.name}` : `MIJAB ${p.name} eau de parfum` }];
   return {
     title,
     description,
@@ -59,6 +62,8 @@ function shotsFor(p: Product): Shot[] {
         { id: "gifts", src: "/images/wax/wax-gifts.jpg", alt: "MIJAB Perfume Wax gift bags with petals" },
         { id: "close", src: "/images/wax/wax-closeup.jpg", alt: "Close-up of the MIJAB Perfume Wax card" },
       ];
+    case "perfume-candle":
+      return [look, { id: "full", src: "/images/candle/candle-full.jpg", alt: "MIJAB Star Perfume Candle with its cork lid and tag", whole: true }];
     default:
       return [look, ...own];
   }
@@ -100,6 +105,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!product) notFound();
   const wax = isWax(product);
   const duo = product.id === "duo";
+  const candle = isCandle(product);
+  const mini = isMini(product);
   const [ctx, reviews, settings] = await Promise.all([
     fetchOfferContext(api),
     api.reviews.list(24, product.name).catch((): ApiReview[] => []),
@@ -111,8 +118,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const vanilla = catalog["vanilla-gourmand"];
   const others = PRODUCT_ORDER.filter((id) => id !== product.id).map((id) => catalog[id]).filter(Boolean);
   const save = product.compareAt && product.compareAt > product.price ? product.compareAt - product.price : 0;
-  const size = wax ? "Solid wax" : duo ? "2 × 50 ml" : "50 ml";
-  const kind = wax ? "Solid Perfume" : duo ? "Gift Set · Eau de Parfum" : "Eau de Parfum";
+  const size = candle ? "Star jar" : mini ? "10 ml" : wax ? "Solid wax" : duo ? "2 × 50 ml" : "50 ml";
+  const kind = candle ? "Scented Candle" : mini ? "Perfume Spray" : wax ? "Solid Perfume" : duo ? "Gift Set · Eau de Parfum" : "Eau de Parfum";
   const hasNotes = !!realNotes(product);
 
   const url = `${SITE_URL}/product/${product.slug}`;
@@ -146,7 +153,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               {!duo && <span className="lx-tag">{product.audience}</span>}
               <span>{kind}</span>
               {!wax && !duo && <><span aria-hidden>·</span><span>{size}</span></>}
-              {wax && <span className="lx-new">New</span>}
+              {isNew(product) && <span className="lx-new">New</span>}
             </div>
             <div className="lp-tagline">{product.tagline}</div>
             {summary && summary.count > 0 && (
@@ -166,7 +173,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <ul className="lp-assure">
               {cod && <li><Cash size={26} stroke="currentColor" width={1.1} /><span>Cash on<br />Delivery</span></li>}
               <li><Truck size={26} stroke="currentColor" width={1.1} /><span>Delivered in<br />2–4 Working Days</span></li>
-              <li><Gift size={26} stroke="currentColor" width={1.1} /><span>Gift Bag<br />Included</span></li>
+              <li><Gift size={26} stroke="currentColor" width={1.1} /><span>{candle ? <>Star-Shaped<br />Jar</> : mini ? <>Keepsake<br />Booklet</> : <>Gift Bag<br />Included</>}</span></li>
             </ul>
           </div>
 
@@ -203,6 +210,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     <li>{vanilla?.name ?? "Vanilla Gourmand"}, 50 ml eau de parfum, for her</li>
                     <li>Arrives together in a signature MIJAB gift bag</li>
                   </>
+                ) : candle ? (
+                  <>
+                    <li>Perfume candle in a star-shaped matte black jar</li>
+                    <li>Cork lid, leaf-print label and twine-tied tag</li>
+                  </>
+                ) : mini ? (
+                  <>
+                    <li>10 ml perfume spray · {product.audience}</li>
+                    <li>Set in a keepsake booklet with Dua al-Shifa (Sahih al-Bukhari 5743)</li>
+                  </>
                 ) : wax ? (
                   <>
                     <li>Solid perfume · alcohol-free</li>
@@ -223,7 +240,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <ul>
                 <li>Delivered in 2–4 working days across Pakistan.</li>
                 <li>Delivery cost and options are shown at checkout{cod ? "; cash on delivery is available" : ""}.</li>
-                <li>For hygiene reasons, perfume can&apos;t be returned once opened.</li>
+                <li>For hygiene reasons, {candle ? "a lit or used candle" : "perfume"} can&apos;t be returned once opened.</li>
                 <li>Questions? <Link href="/contact">Contact us</Link> and we&apos;ll help.</li>
               </ul>
             </details>
@@ -267,7 +284,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   <Link href={`/product/${o.slug}`} className="lp-mcard-img"><Image src={lookImage(o)} alt={`MIJAB ${o.name}`} fill sizes="(max-width: 820px) 40vw, 190px" /></Link>
                   <div className="lp-mcard-body">
                     <Link href={`/product/${o.slug}`} className="lp-mcard-name">{o.name}</Link>
-                    {o.id === "duo" ? <span className="lx-card-sub">Café Noir + Vanilla Gourmand</span> : isWax(o) ? <span className="lx-new">Perfume Wax</span> : <span className="lx-tag">{o.audience}</span>}
+                    {o.id === "duo" ? <span className="lx-card-sub">Café Noir + Vanilla Gourmand</span> : isWax(o) || isCandle(o) ? <span className="lx-new">{o.audience}</span> : <span className="lx-tag">{o.audience}</span>}
                     <div className="lp-mcard-price">{formatPrice(o.price)}{oSave && <s>{formatPrice(o.compareAt!)}</s>}</div>
                     <AddToBag id={o.id} className="lx-btn dark sm" label="Add to Bag" icon go={null} />
                   </div>

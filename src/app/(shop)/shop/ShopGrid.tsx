@@ -5,18 +5,19 @@ import Link from "next/link";
 import { useState } from "react";
 import { AddToBag } from "@/components/Buttons";
 import { ChevronDown } from "@/components/Icons";
-import { formatPrice, isWax, lookImage, Product, PRODUCT_ORDER } from "@/lib/products";
+import { formatPrice, isCandle, isMini, isNew, isWax, lookImage, Product, PRODUCT_ORDER } from "@/lib/products";
 
-const filters = ["All", "For Him", "For Her", "The Duo", "Perfume Wax"] as const;
+const filters = ["All", "For Him", "For Her", "The Duo", "Perfume Wax", "Candle"] as const;
 type Filter = (typeof filters)[number];
 const sorts = ["Featured", "Price: low to high", "Price: high to low", "Name"] as const;
 
 const matches = (p: Product, f: Filter) =>
   f === "All" ||
-  (f === "For Him" && p.id === "cafe-noir") ||
+  (f === "For Him" && (p.id === "cafe-noir" || isMini(p))) ||
   (f === "For Her" && p.id === "vanilla-gourmand") ||
   (f === "The Duo" && p.id === "duo") ||
-  (f === "Perfume Wax" && isWax(p));
+  (f === "Perfume Wax" && isWax(p)) ||
+  (f === "Candle" && isCandle(p));
 
 export function ShopGrid({ initialProducts }: { initialProducts: Product[] }) {
   const [filter, setFilter] = useState<Filter>("All");
@@ -59,17 +60,19 @@ export function ShopGrid({ initialProducts }: { initialProducts: Product[] }) {
               <div className="lx-card-body">
                 <div className="lx-card-name">
                   <Link href={`/product/${p.slug}`}>{p.name}</Link>
-                  {isWax(p) && <span className="lx-new">New</span>}
+                  {isNew(p) && <span className="lx-new">New</span>}
                 </div>
                 <div className="lx-card-meta">
                   {p.id === "duo" ? (
                     <span className="lx-card-sub">Café Noir + Vanilla Gourmand</span>
                   ) : isWax(p) ? (
                     <span className="lx-card-sub">Alcohol-free solid perfume</span>
+                  ) : isCandle(p) ? (
+                    <span className="lx-card-sub">Star-shaped jar candle</span>
                   ) : (
                     <>
                       <span className="lx-tag">{p.audience}</span>
-                      <span className="lx-card-sub">Eau de Parfum · 50 ml</span>
+                      <span className="lx-card-sub">{isMini(p) ? "10 ml spray · booklet" : "Eau de Parfum · 50 ml"}</span>
                     </>
                   )}
                 </div>

@@ -1,4 +1,4 @@
-export type ProductId = "cafe-noir" | "vanilla-gourmand" | "duo" | "perfume-wax" | "perfume-wax-velvet";
+export type ProductId = "cafe-noir" | "vanilla-gourmand" | "duo" | "perfume-wax" | "perfume-wax-velvet" | "heritage-10ml" | "perfume-candle";
 
 export type Product = {
   id: ProductId;
@@ -95,23 +95,58 @@ export const products: Record<ProductId, Product> = {
     swatch: "#efe2d8",
     bagLabel: "Black windowed MIJAB gift bag",
   },
+  "heritage-10ml": {
+    id: "heritage-10ml",
+    slug: "heritage-10ml",
+    name: "Heritage 10 ml",
+    audience: "For Him",
+    tagline: "A fragrance. A tradition. A prayer.",
+    blurb: "10 ml spray in a keepsake booklet with Dua al-Shifa.",
+    description:
+      "A 10 ml MIJAB spray for him, set inside a keepsake booklet. One page tells of fragrance in Islamic tradition; the other carries Dua al-Shifa, the prophetic supplication for healing (Sahih al-Bukhari 5743), in Arabic with its English meaning.",
+    price: 699,
+    image: "/images/mini/booklet.jpg",
+    swatch: "#f1dfc6",
+    bagLabel: "Keepsake booklet",
+  },
+  "perfume-candle": {
+    id: "perfume-candle",
+    slug: "perfume-candle",
+    name: "Star Perfume Candle",
+    audience: "Perfume Candle",
+    tagline: "Scented / Decorative / Giftable",
+    blurb: "Perfume candle in a star-shaped black jar with a cork lid.",
+    description:
+      "The MIJAB Perfume Candle comes in a star-shaped matte black jar with a cork lid, a leaf-print label and a twine-tied tag. A little piece of MIJAB for your room, and an easy gift.",
+    price: 899,
+    image: "/images/candle/candle.jpg",
+    swatch: "#1d1a17",
+    bagLabel: "Star-shaped jar with cork lid",
+  },
 };
 
 /** True for the solid Perfume Wax, which has no bottle, size in ml or scent notes. */
 export const isWax = (p: { id: string }) => p.id.startsWith("perfume-wax");
 
+export const isCandle = (p: { id: string }) => p.id === "perfume-candle";
+export const isMini = (p: { id: string }) => p.id === "heritage-10ml";
+/** Products added in the latest launches, badged "New". */
+export const isNew = (p: { id: string }) => isWax(p) || isCandle(p) || isMini(p);
+
 /** Display order everywhere products are listed. */
-export const PRODUCT_ORDER = ["cafe-noir", "vanilla-gourmand", "duo", "perfume-wax", "perfume-wax-velvet"];
+export const PRODUCT_ORDER = ["cafe-noir", "vanilla-gourmand", "duo", "perfume-wax", "perfume-wax-velvet", "heritage-10ml", "perfume-candle"];
 
 /** Short format line shown under a product name, e.g. "Eau de Parfum · 50 ml". */
 export function formatLine(p: { id: string }): string {
   if (p.id === "duo") return "Gift Set · 2 × 50 ml";
   if (isWax(p)) return "Solid Perfume Wax · Gift bag";
+  if (isCandle(p)) return "Perfume Candle · Star jar";
+  if (isMini(p)) return "Perfume Spray · 10 ml";
   return "Eau de Parfum · 50 ml";
 }
 
 /** The product type alone, e.g. "Eau de Parfum" or "Perfume Wax". */
-export const formatName = (p: { id: string }) => (isWax(p) ? "Perfume Wax" : p.id === "duo" ? "Gift Set · Eau de Parfum" : "Eau de Parfum");
+export const formatName = (p: { id: string }) => (isCandle(p) ? "Perfume Candle" : isMini(p) ? "10 ml Perfume" : isWax(p) ? "Perfume Wax" : p.id === "duo" ? "Gift Set · Eau de Parfum" : "Eau de Parfum");
 
 /** Real scent notes, or null when the product has none (the API returns empty strings). */
 export function realNotes(p: { notes?: { top: string; heart: string; base: string } }) {
@@ -120,7 +155,7 @@ export function realNotes(p: { notes?: { top: string; heart: string; base: strin
 }
 
 export const fragrances = [products["cafe-noir"], products["vanilla-gourmand"]];
-export const shopItems = [products["cafe-noir"], products["vanilla-gourmand"], products.duo, products["perfume-wax"], products["perfume-wax-velvet"]];
+export const shopItems = [products["cafe-noir"], products["vanilla-gourmand"], products.duo, products["perfume-wax"], products["perfume-wax-velvet"], products["heritage-10ml"], products["perfume-candle"]];
 
 export const DELIVERY_FEE = 350;
 export const PROMO_CODES: Record<string, number> = { WELCOME10: 0.1, MIJAB10: 0.1 };
@@ -135,5 +170,7 @@ const LOOKS: Record<string, string> = {
   duo: "/images/home/card-duo.jpg",
   "perfume-wax": "/images/wax/noir.jpg",
   "perfume-wax-velvet": "/images/wax/velvet.jpg",
+  "heritage-10ml": "/images/mini/booklet.jpg",
+  "perfume-candle": "/images/candle/candle.jpg",
 };
 export const lookImage = (p: { id: string; image: string }) => LOOKS[p.id] ?? p.image;
