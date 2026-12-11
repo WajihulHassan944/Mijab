@@ -91,7 +91,7 @@
 .lp-rev-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .lp-rev { margin: 0; padding: 18px; background: #fffaf6; border: 1px solid var(--lx-line); border-radius: 8px; }
 .lp-rev blockquote { margin: 10px 0 12px; font-size: 14.5px; line-height: 1.5; color: var(--lx-ink); }
-.lp-rev figcaption { font-size: 13px; color: var(--lx-text); }
+.lp-rev figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: var(--lx-text); }
 
 /* you may also like */
 .lp-more { padding: 30px 0 20px; border-top: 1px solid var(--lx-line); }

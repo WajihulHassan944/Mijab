@@ -8,6 +8,7 @@ import { formatPrice, isCandle, isMini, isNew, isWax, lookImage, Product, PRODUC
 import { fetchCatalog } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/site";
 import { api, ApiReview } from "@/lib/api";
+import ReviewSource from "@/components/ReviewSource";
 import { fetchOfferContext, productJsonLd } from "@/lib/seo";
 import { duoMetadata } from "./duoMetadata";
 import { LxBuy, LxGallery, Shot } from "./LxPurchase";
@@ -266,7 +267,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   <figure className="lp-rev" key={r.id}>
                     <Stars value={r.rating} size={15} />
                     <blockquote>&ldquo;{r.body}&rdquo;</blockquote>
-                    <figcaption>— {r.name}{r.city ? `, ${r.city}` : ""}</figcaption>
+                    <figcaption>
+                      <span>— {r.name}{r.city ? `, ${r.city}` : ""}</span>
+                      <ReviewSource review={r} />
+                    </figcaption>
                   </figure>
                 ))}
               </div>

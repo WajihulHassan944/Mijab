@@ -149,10 +149,38 @@ export type ApiReview = {
   products: string[];
   rating: number;
   body: string;
+  /** "instagram" only when the admin chose to label it "From Instagram"; otherwise null. */
+  via?: "instagram" | null;
   createdAt: string;
 };
 
-export type ApiAdminReview = ApiReview & { orderId: string; email: string; status: "pending" | "approved" | "rejected"; updatedAt: string };
+export type ReviewStatus = "pending" | "approved" | "rejected";
+
+export type ApiAdminReview = ApiReview & {
+  /** order: written by a customer after delivery. instagram: received on Instagram, added by an admin. */
+  source: "order" | "instagram";
+  orderId: string | null;
+  email: string;
+  status: ReviewStatus;
+  /** Instagram only: show the "From Instagram" label on the storefront. */
+  showSource: boolean;
+  /** Instagram only, never public: link to the original post or comment. */
+  sourceUrl: string;
+  updatedAt: string;
+};
+
+/** What an admin can write on an Instagram review. receivedAt is a YYYY-MM-DD date; left out, the review is dated now. */
+export type InstagramReviewInput = {
+  name: string;
+  city: string;
+  products: string[];
+  rating: number;
+  body: string;
+  showSource: boolean;
+  sourceUrl: string;
+  status: ReviewStatus;
+  receivedAt?: string;
+};
 
 export type ApiSettings = {
   storeName: string;
@@ -291,8 +319,12 @@ export const api = {
     },
     reviews: {
       list: (token: string) => request<{ reviews: ApiAdminReview[] }>("/admin/reviews", { token }).then((r) => r.reviews),
-      setStatus: (token: string, id: string, status: ApiAdminReview["status"]) =>
+      setStatus: (token: string, id: string, status: ReviewStatus) =>
         request<{ review: ApiAdminReview }>(`/admin/reviews/${id}`, { method: "PATCH", body: { status }, token }).then((r) => r.review),
+      create: (token: string, body: InstagramReviewInput) =>
+        request<{ review: ApiAdminReview }>("/admin/reviews", { method: "POST", body, token }).then((r) => r.review),
+      update: (token: string, id: string, patch: Partial<InstagramReviewInput>) =>
+        request<{ review: ApiAdminReview }>(`/admin/reviews/${id}`, { method: "PATCH", body: patch, token }).then((r) => r.review),
       remove: (token: string, id: string) => request<{ ok: true }>(`/admin/reviews/${id}`, { method: "DELETE", token }),
     },
     customers: {

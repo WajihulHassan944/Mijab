@@ -8,6 +8,7 @@ import { PhoneFilm } from "@/components/lux/PhoneFilm";
 import { formatPrice, isCandle, isMini, isNew, isWax, lookImage, Product, PRODUCT_ORDER } from "@/lib/products";
 import { fetchCatalog } from "@/lib/catalog";
 import { api, ApiReview } from "@/lib/api";
+import ReviewSource from "@/components/ReviewSource";
 import { fetchOfferContext, productJsonLd } from "@/lib/seo";
 
 export const revalidate = 0; // always fetch the live catalog — never a stale build-time snapshot
@@ -211,7 +212,10 @@ export default async function Home() {
                 <figure className="lx-quote" key={r.id}>
                   <Stars n={Math.round(r.rating)} />
                   <blockquote>&ldquo;{r.body.length > 140 ? `${r.body.slice(0, 137).trimEnd()}…` : r.body}&rdquo;</blockquote>
-                  <figcaption>— {r.name}{r.city ? `, ${r.city}` : ""}</figcaption>
+                  <figcaption>
+                    <span>— {r.name}{r.city ? `, ${r.city}` : ""}</span>
+                    <ReviewSource review={r} />
+                  </figcaption>
                 </figure>
               ))}
             </div>

@@ -23,3 +23,5 @@ export const IArrowDown = (p: P) => (<svg {...b(p)}><path d="M12 5v14M6 13l6 6 6
 export const IWarn = (p: P) => (<svg {...b(p)}><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18v.5" /></svg>);
 export const ICheck = (p: P) => (<svg {...b(p)}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>);
 export const IStar = (p: P) => (<svg {...b(p)}><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" /></svg>);
+export const IInstagram = (p: P) => (<svg {...b(p)}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" /></svg>);
+export const IEdit = (p: P) => (<svg {...b(p)}><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>);

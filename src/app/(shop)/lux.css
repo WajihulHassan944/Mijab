@@ -157,7 +157,10 @@
 .lx-quote + .lx-quote { border-left: 1px solid var(--lx-line); }
 .lx-stars { display: inline-flex; gap: 3px; }
 .lx-quote blockquote { margin: 10px 0 12px; font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.35; color: var(--lx-ink); }
-.lx-quote figcaption { font-size: 12.5px; letter-spacing: 0.04em; color: var(--lx-text); }
+.lx-quote figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; letter-spacing: 0.04em; color: var(--lx-text); }
+/* "From Instagram" label on reviews the admin added from Instagram (shared with product pages) */
+.lx-rev-src { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 8px; border: 1px solid var(--lx-line); border-radius: 999px; background: #fff; font-size: 10px; font-style: normal; font-weight: 500; letter-spacing: 0.1em; line-height: 1.3; text-transform: uppercase; color: #9b6b66; white-space: nowrap; }
+.lx-rev-src svg { flex-shrink: 0; }
 
 /* ---------- trust row ---------- */
 .lx-trust { background: var(--lx-blush); padding: 22px 0; }
@@ -292,6 +295,7 @@
   .lx-quotes::-webkit-scrollbar { display: none; }
   .lx-quote { flex: 0 0 86%; scroll-snap-align: center; padding: 16px 18px; border: 1px solid var(--lx-line) !important; border-radius: 8px; background: #fffaf6; text-align: center; }
   .lx-quote blockquote { font-size: 16.5px; }
+  .lx-quote figcaption { justify-content: center; }
 
   .lx-trust { padding: 16px 0; }
   .lx-trust-row > div { flex-direction: column; gap: 6px; padding: 0 4px; font-size: 11.5px; text-align: center; }
